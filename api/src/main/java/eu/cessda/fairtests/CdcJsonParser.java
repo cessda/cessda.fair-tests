@@ -383,7 +383,7 @@ public class CdcJsonParser implements FormatParser {
         for (JsonNode k : keywords) {
             String vocabUri = k.path("vocabUri").asText().toLowerCase(Locale.ROOT);
             if ("ELSST".equals(k.path("vocab").asText())
-                    && (vocabUri.contains("elsst") || vocabUri.contains("thesaurus"))) {
+                    && (vocabUri.contains("elsst.cessda") || vocabUri.contains("thesauri.cessda"))) {
                 terms.add(k.path("term").asText());
             }
         }
