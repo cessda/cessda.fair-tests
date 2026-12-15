@@ -143,8 +143,8 @@ The test uses a two-phase validation approach.
 - For each element, the system checks that both of the following
   criteria are met:
   - The `vocab` attribute equals `"ELSST"` (exact, case-sensitive).
-  - The `vocabURI` attribute contains `"elsst.cessda.eu"` (substring
-    match).
+  - The `vocabURI` attribute contains `"elsst.cessda"` or
+    `"thesauri.cessda"` (substring match, compared in lower case).
 - Keywords meeting both criteria become candidates for Phase 2.
 
 **Phase 2 — API validation:**
@@ -166,7 +166,9 @@ The test uses a two-phase validation approach.
 - The `keywords` field must be a JSON array.
 - For each element in the array, the system checks that:
   - The `vocab` field equals `"ELSST"` (exact, case-sensitive).
-  - The `vocabUri` field contains `"elsst"` (substring match).
+  - The `vocabUri` field contains `"elsst.cessda"` or
+    `"thesauri.cessda"` (substring match, compared in lower case), the
+    same rule as for XML.
 - Candidate keyword texts are collected from the `term` field of
   matching elements.
 - The language codes to validate against are read from the top-level

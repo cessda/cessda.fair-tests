@@ -28,7 +28,8 @@ The following `TestType` values are handled:
   text rather than controlled vocabulary terms).
 - `DDI_TIME_METHOD` — checks the `typeOfTimeMethods` field (EXACT match).
 - `ELSST_KEYWORDS` — checks the `keywords` array for entries where
-  `vocab` equals `"ELSST"` and `vocabUri` contains `"elsst"`, then
+  `vocab` equals `"ELSST"` and `vocabUri` contains `"elsst.cessda"` or
+  `"thesauri.cessda"` (compared in lower case), then
   validates the collected terms against the ELSST vocabulary via
   `VocabularyService`. Validation is attempted for each language code in
   `langAvailableIn`; the first successful match returns `PASS`.
