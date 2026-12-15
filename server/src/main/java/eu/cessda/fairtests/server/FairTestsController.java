@@ -58,7 +58,19 @@ import eu.cessda.fairtests.TestType;
 @RestController
 @RequestMapping("api")
 public class FairTestsController {
-    FairTests fairTests;
+    /* FairTests service instance for executing FAIR tests, injected by Spring */
+    private final FairTests fairTests;
+
+    /**
+     * Constructs the controller with the {@link FairTests} bean.
+     * Without it the field was never set, and every call to {@code GET /api/{test}?url=...}
+     * failed with a NullPointerException (HTTP 500).
+     *
+     * @param fairTests the FairTests service
+     */
+    public FairTestsController(FairTests fairTests) {
+        this.fairTests = fairTests;
+    }
 
     /**
      * Serves a Turtle file from the resources/static directory.
