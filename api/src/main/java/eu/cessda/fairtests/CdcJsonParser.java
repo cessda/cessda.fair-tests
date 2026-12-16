@@ -117,8 +117,9 @@ public class CdcJsonParser implements FormatParser {
      * {@code RETRIEVABLE_PROTOCOL}, and {@code SEARCHABLE}) are not listed
      * here; they are dispatched directly in {@link #runTest}.
      *
+     * <p>
      * Notes on specific rules:
-     * 
+     * </p>
      * <ul>
      * <li>{@code PID}: extracts the {@code agency} field from each entry in
      * {@code pidStudies} (e.g. {@code "DOI"}) and checks it against approved
@@ -223,6 +224,7 @@ public class CdcJsonParser implements FormatParser {
      * Runs the specified test against the JSON dataset read from the input
      * stream.
      *
+     * <p>
      * The method first parses the stream and verifies that an {@code id}
      * field is present (returning {@link Result#INDETERMINATE} if not). It
      * then dispatches to a bespoke method for test types that cannot be
@@ -231,7 +233,8 @@ public class CdcJsonParser implements FormatParser {
      * {@code RETRIEVABLE_PROTOCOL}, {@code SEARCHABLE}), and falls back to
      * the rules-based engine for all remaining types. Returns
      * {@link Result#INDETERMINATE} if no rule is defined for the test type.
-     * 
+     * </p>
+     *
      * @param test        the type of test to run
      * @param inputStream the input stream containing the JSON dataset
      * @param vocabulary  the vocabulary service for retrieving approved terms
@@ -243,7 +246,7 @@ public class CdcJsonParser implements FormatParser {
     public Result runTest(TestType test, InputStream inputStream,
             VocabularyService vocabulary) throws IOException {
 
-        // JsonNode dataset = mapper.readTree(inputStream);
+        //JsonNode dataset = mapper.readTree(inputStream);
         JsonNode dataset = normaliseEntity(mapper.readTree(inputStream));
 
         // Ensure that the dataset has an ID or local_identifier for logging
@@ -293,13 +296,15 @@ public class CdcJsonParser implements FormatParser {
     /**
      * Evaluates a {@link ValidationRule} against the dataset.
      *
+     * <p>
      * Extracts candidate values from the fields named in the rule. If no
      * values are found, returns {@link Result#FAIL}. For
      * {@link RuleType#PRESENCE_ANY} rules, returns {@link Result#PASS} if any
      * non-blank value is present. For {@link RuleType#VOCAB_MATCH} rules,
      * normalises both candidates and approved terms and returns
      * {@link Result#PASS} on the first match.
-     * 
+     * </p>
+     *
      * @param dataset    the JSON dataset to validate
      * @param rule       the validation rule to apply
      * @param vocabulary the vocabulary service for retrieving approved terms
@@ -352,11 +357,14 @@ public class CdcJsonParser implements FormatParser {
     /**
      * Validates ELSST keywords in the dataset against the ELSST vocabulary.
      *
+     * <p>
      * Candidate keywords are those whose {@code vocab} field equals
      * {@code "ELSST"} (case-sensitive) and whose {@code vocabUri} field
      * contains the substring {@code "elsst.cessda"} or
      * {@code "thesauri.cessda"}.
-     * 
+     * </p>
+     *
+     * <p>
      * The language codes to validate against are read from the dataset's
      * top-level {@code langAvailableIn} array. Validation is attempted for
      * each language code in turn; the method returns {@link Result#PASS} as
@@ -364,6 +372,7 @@ public class CdcJsonParser implements FormatParser {
      * {@code langAvailableIn} is absent, empty, or not an array, the method
      * returns {@link Result#FAIL} because no language code is available to
      * validate against.
+     * </p>
      *
      * @param dataset    the JSON dataset to validate
      * @param vocabulary the vocabulary service to use for validation
@@ -418,13 +427,15 @@ public class CdcJsonParser implements FormatParser {
      * vocabulary by scanning all vocabulary-bearing arrays for a non-blank
      * {@code vocabUri} value that can be reached over HTTP.
      *
+     * <p>
      * The following top-level arrays are inspected:
      * {@code classifications}, {@code keywords}, {@code unitTypes},
      * {@code typeOfModeOfCollections}, and {@code typeOfTimeMethods}. For
      * each entry, both a non-blank {@code vocab} name and a non-blank
      * {@code vocabUri} must be present. The first {@code vocabUri} that
      * resolves successfully returns {@link Result#PASS}.
-     * 
+     * </p>
+     *
      * @param dataset the JSON dataset to inspect
      * @return {@link Result#PASS} if a resolvable vocabulary URI is found;
      *         {@link Result#FAIL} if candidates are present but none resolve
@@ -483,12 +494,14 @@ public class CdcJsonParser implements FormatParser {
      * Checks whether the dataset's metadata is grounded by attempting to
      * resolve the {@code studyUrl} field over HTTP.
      *
+     * <p>
      * {@code studyUrl} is expected to be a persistent, resolvable URL
      * (typically a DOI landing page) that grounds the metadata record in a
      * retrievable resource. If the field is absent or blank, the method
      * returns {@link Result#FAIL}. If the URL resolves successfully,
      * {@link Result#PASS} is returned.
-     * 
+     * </p>
+     *
      * @param dataset the JSON dataset to inspect
      * @return {@link Result#PASS} if {@code studyUrl} resolves;
      *         {@link Result#FAIL} if the field is absent, blank, or does not
@@ -537,16 +550,20 @@ public class CdcJsonParser implements FormatParser {
      * Checks whether any PID in the dataset's {@code pidStudies} array can be
      * resolved via an open HTTP protocol.
      *
+     * <p>
      * For each entry in {@code pidStudies}, the {@code agency} and
      * {@code pid} fields are read. A resolution URL is constructed using
      * {@link #buildResolutionUrl(String, String)} (supporting DOI, Handle,
      * and ARK agencies). The first URL that uses an open protocol and
      * resolves successfully returns {@link Result#PASS}.
-     * 
+     * </p>
+     *
+     * <p>
      * Note: the {@code pid} values in the CDC JSON may include a
      * scheme prefix (e.g. {@code "doi:10.17903/FK2/BVFEYX"}). The prefix
      * is stripped before constructing the resolution URL.
-     * 
+     * </p>
+     *
      * @param dataset the JSON dataset to inspect
      * @return {@link Result#PASS} if a resolvable PID is found;
      *         {@link Result#FAIL} if no resolvable PID is found;
@@ -599,11 +616,13 @@ public class CdcJsonParser implements FormatParser {
      * request, indicating the record is exposed via OAI-PMH and is therefore
      * discoverable by harvesters.
      *
+     * <p>
      * A URL is accepted if it is non-blank and contains both
      * {@code "oai"} and {@code "GetRecord"} as substrings. This matches the
      * canonical OAI-PMH endpoint pattern used in CDC records (e.g.
      * {@code .../oai?verb=GetRecord&identifier=...}).
-     * 
+     * </p>
+     *
      * @param dataset the JSON dataset to inspect
      * @return {@link Result#PASS} if a valid OAI-PMH source URL is found;
      *         {@link Result#FAIL} otherwise;
@@ -645,11 +664,12 @@ public class CdcJsonParser implements FormatParser {
     /**
      * Strips a scheme prefix from a PID value, returning the bare identifier.
      *
-     * 
+     * <p>
      * For example, {@code "doi:10.17903/FK2/BVFEYX"} becomes
      * {@code "10.17903/FK2/BVFEYX"}. If no colon-delimited prefix is found,
      * or if the value is blank, the value is returned unchanged.
-     * 
+     * </p>
+     *
      * @param pid the raw PID value, possibly prefixed with a scheme
      * @return the PID value with any leading scheme prefix removed
      */
@@ -705,7 +725,7 @@ public class CdcJsonParser implements FormatParser {
 
     /**
      * Attempts an HTTP GET to the given URL and returns {@code true} if the
-     * response code is in the 200-399 range. Redirects are followed. Both
+     * response code is in the 200–399 range. Redirects are followed. Both
      * connect and read timeouts are set to 5 seconds. Any exception causes
      * the method to return {@code false}.
      *

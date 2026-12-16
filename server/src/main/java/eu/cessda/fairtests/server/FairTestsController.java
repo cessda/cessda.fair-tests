@@ -63,8 +63,6 @@ public class FairTestsController {
 
     /**
      * Constructs the controller with the {@link FairTests} bean.
-     * Without it the field was never set, and every call to {@code GET /api/{test}?url=...}
-     * failed with a NullPointerException (HTTP 500).
      *
      * @param fairTests the FairTests service
      */
