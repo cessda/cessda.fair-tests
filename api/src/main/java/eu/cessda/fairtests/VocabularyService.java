@@ -74,7 +74,7 @@ public class VocabularyService {
             "https://vocabularies.cessda.eu/v2/vocabularies/ModeOfCollection/5.0.0?languageVersion=en-5.0.0&format=json";
 
     // ELSST API
-    private static final String ELSST_API_BASE = "https://skg-if-staging.cessda.eu/api/topics";
+    private static final String ELSST_API_BASE = "https://skg-if.cessda.eu/topics";
 
     private static final String HTTP_HEADER_ACCEPT = "Accept";
 
@@ -329,6 +329,13 @@ public class VocabularyService {
 
             HttpResponse<InputStream> response = sendRequest(request, HttpResponse.BodyHandlers.ofInputStream());
 
+            if (response.statusCode() == 404) {
+                // The ELSST API answers 404 (with an empty result page) when no topic has the label,
+                // for instance a keyword in another language: this is "no match", not a failure.
+                response.body().close();
+                FairTests.logInfo("No ELSST topic matches %s", url);
+                continue;
+            }
             if (response.statusCode() != 200) {
                 throw new IOException("ELSST API returned " + response.statusCode() + " for: " + url);
             }

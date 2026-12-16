@@ -244,7 +244,7 @@ versions of all Spring dependencies. The parent POM coordinates are:
 The application integrates with the following services and hosted vocabularies:
 
 - **OAI-PMH Endpoint**: `https://datacatalogue.cessda.eu/oai-pmh/v0/oai`
-- **ELSST Topics API**: `https://skg-if-openapi.cessda.eu/api/topics`
+- **ELSST Topics API**: `https://skg-if.cessda.eu/topics`
 - **Access Rights Vocabulary**: `https://vocabularies.cessda.eu/v2/vocabularies/CessdaAccessRights/1.0.0`
 - **Topic Classification Vocabulary**: `https://vocabularies.cessda.eu/v2/vocabularies/TopicClassification/4.2.3?languageVersion=en-4.2.3&format=json`
 - **Analysis Unit Vocabulary**: `https://vocabularies.cessda.eu/v2/vocabularies/AnalysisUnit/2.1.3?languageVersion=en-2.1.3&format=json`

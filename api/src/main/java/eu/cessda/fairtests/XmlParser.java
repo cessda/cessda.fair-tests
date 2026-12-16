@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -803,7 +804,8 @@ public class XmlParser implements FormatParser {
     /**
      * Checks for the presence of ELSST keywords in the XML document by looking
      * for "ddi:keyword" elements that have a "vocab" attribute equal to "ELSST"
-     * and a "vocabURI" attribute that contains "elsst". The method collects the
+     * and a "vocabURI" attribute that contains "elsst.cessda" or 
+     * "thesauri.cessda". The method collects the
      * text content of these keyword elements, along with their language (from
      * the "xml:lang" attribute), and then validates them against the approved
      * ELSST keywords provided by the VocabularyService. If valid ELSST keywords
@@ -860,9 +862,9 @@ public class XmlParser implements FormatParser {
                 String vocabURI = el.getAttribute("vocabURI");
                 lang = el.getAttribute("xml:lang");
 
-                boolean isElsst = "ELSST".equals(vocab) &&
-                        vocabURI != null &&
-                        vocabURI.contains("elsst");
+                String uri = vocabURI == null ? "" : vocabURI.toLowerCase(Locale.ROOT);
+                boolean isElsst = "ELSST".equals(vocab)
+                        && (uri.contains("elsst.cessda") || uri.contains("thesauri.cessda"));
 
                 if (!isElsst)
                     continue;

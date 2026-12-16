@@ -22,6 +22,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -359,7 +360,8 @@ public class CdcJsonParser implements FormatParser {
      * <p>
      * Candidate keywords are those whose {@code vocab} field equals
      * {@code "ELSST"} (case-sensitive) and whose {@code vocabUri} field
-     * contains the substring {@code "elsst"}.
+     * contains the substring {@code "elsst.cessda"} or
+     * {@code "thesauri.cessda"}.
      * </p>
      *
      * <p>
@@ -388,8 +390,9 @@ public class CdcJsonParser implements FormatParser {
 
         List<String> terms = new ArrayList<>();
         for (JsonNode k : keywords) {
+            String vocabUri = k.path("vocabUri").asText().toLowerCase(Locale.ROOT);
             if ("ELSST".equals(k.path("vocab").asText())
-                    && k.path("vocabUri").asText().contains("elsst")) {
+                    && (vocabUri.contains("elsst.cessda") || vocabUri.contains("thesauri.cessda"))) {
                 terms.add(k.path("term").asText());
             }
         }

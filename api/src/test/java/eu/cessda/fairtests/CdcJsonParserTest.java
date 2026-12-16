@@ -353,6 +353,53 @@ class CdcJsonParserTest {
     }
 
     @Test
+    @DisplayName("Should treat a keyword as ELSST when its URI contains thesauri.cessda, in any case")
+    void shouldAcceptThesauriCessdaUriForElsstKeywords() throws Exception {
+
+        when(vocabulary.validateElsstKeywords(
+                 List.of("employment"),
+        "en"))
+                        .thenReturn(Result.PASS);
+
+        String json = """
+                {
+                  "id": "dataset-1",
+                  "langAvailableIn": ["en"],
+                  "keywords": [
+                    {
+                      "term": "employment",
+                      "vocab": "ELSST",
+                      "vocabUri": "https://Thesauri.CESSDA.eu/elsst/"
+                    }
+                  ]
+                }
+                """;
+
+        assertEquals(Result.PASS, parser.runTest(TestType.ELSST_KEYWORDS, input(json), vocabulary));
+    }
+
+    @Test
+    @DisplayName("Should not treat a keyword as ELSST when its URI only contains elsst, as XmlParser does")
+    void shouldNotAcceptAnyElsstUriForElsstKeywords() throws Exception {
+
+        String json = """
+                {
+                  "id": "dataset-1",
+                  "langAvailableIn": ["en"],
+                  "keywords": [
+                    {
+                      "term": "employment",
+                      "vocab": "ELSST",
+                      "vocabUri": "https://example.org/elsst/"
+                    }
+                  ]
+                }
+                """;
+
+        assertEquals(Result.FAIL, parser.runTest(TestType.ELSST_KEYWORDS, input(json), vocabulary));
+    }
+
+    @Test
     @DisplayName("Should fail ELSST_KEYWORDS when no language is present")
     void shouldFailElsstKeywordValidationWithoutLanguage()
             throws Exception {
