@@ -29,7 +29,8 @@ The following `TestType` values are handled:
 - `DDI_TIME_METHOD` — evaluates `//ddi:timeMeth` using direct text only;
   EXACT match.
 - `ELSST_KEYWORDS` — finds all `//ddi:keyword` elements, filters those
-  with `vocab="ELSST"` and a `vocabURI` containing `"elsst"`, then
+  with `vocab="ELSST"` and a `vocabURI` containing `"elsst.cessda"` or
+  `"thesauri.cessda"` (compared in lower case), then
   validates the collected terms via `VocabularyService`.
 - `FAIR_VOCABULARY` — finds all elements carrying a `vocabURI` attribute
   and checks that both `vocab` and `vocabURI` are present and
